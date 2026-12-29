@@ -25,7 +25,8 @@
 <body>
 <canvas id="scene"></canvas>
 <section class="photo-stage" id="photoStage" aria-label="Фотография">
-  <img src="photo.webp" alt="Фотография на закате">
+  <img src="photo.webp" alt="Фотография на закате"
+       onerror="this.style.display='none';this.parentElement.style.background='#160b18';">
 </section>
 <div class="music-ui" id="musicUI">
   <div><strong>ДИНАСТИЯ — madk1d</strong></div>
@@ -49,6 +50,17 @@ playButton.addEventListener('click', async () => {
 music.addEventListener('play',()=>{playButton.textContent='Музыка играет';});
 music.addEventListener('pause',()=>{if(!music.ended) playButton.textContent='▶ Продолжить музыку';});
 music.addEventListener('ended',()=>{playButton.textContent='▶ Прослушать ещё раз';});
+music.addEventListener('error',()=>{document.querySelector('.music-note').textContent='Не найден music.mp3 — добавь MP3 в корень репозитория';});
+function showFinale(){
+  if(finaleShown) return;
+  finaleShown=true;
+  photoStage.classList.add('visible');
+  musicUI.classList.add('visible');
+  canvas.style.opacity='0';
+}
+// Independent of the canvas animation loop: show the photo and music panel after the intro.
+window.setTimeout(showFinale, 13000);
+
 let w,h,dpr,start=performance.now(),particles=[],stars=[];
 const rand=(a,b)=>a+Math.random()*(b-a);
 function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);seed()}
@@ -59,12 +71,7 @@ function seed(){
 function eyePath(cx,cy,rx,ry){ctx.beginPath();ctx.moveTo(cx-rx,cy);ctx.bezierCurveTo(cx-rx*.48,cy-ry*1.08,cx+rx*.48,cy-ry*1.08,cx+rx,cy);ctx.bezierCurveTo(cx+rx*.48,cy+ry*1.08,cx-rx*.48,cy+ry*1.08,cx-rx,cy);ctx.closePath()}
 function draw(t){
  const elapsed=(t-start)/1000, time=elapsed;
- if(time>=11.4 && !finaleShown){
-   finaleShown=true;
-   photoStage.classList.add('visible');
-   musicUI.classList.add('visible');
-   canvas.style.opacity='0';
- }
+
 
  ctx.clearRect(0,0,w,h);
  const bg=ctx.createRadialGradient(w*.5,h*.48,0,w*.5,h*.5,Math.max(w,h)*.8);
