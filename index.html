@@ -6,16 +6,49 @@
 <title>Website Intro</title>
 <style>
   *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08020b}
-  canvas{display:block;width:100vw;height:100dvh}
-  .hint{position:fixed;right:12px;top:10px;color:#ffffff66;font:10px Arial;letter-spacing:.12em}
+  canvas{display:block;width:100vw;height:100dvh;transition:opacity 1.4s ease}
+  .photo-stage{position:fixed;inset:0;display:grid;place-items:center;background:#050505;
+    opacity:0;visibility:hidden;transition:opacity 1.5s ease,visibility 1.5s;z-index:2}
+  .photo-stage img{width:100%;height:100%;object-fit:contain;background:#050505}
+  .photo-stage.visible{opacity:1;visibility:visible}
+  .music-ui{position:fixed;z-index:3;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:min(340px,calc(100vw - 32px));padding:14px 16px;border:1px solid #ffffff35;border-radius:16px;
+    color:#fff;background:#111a;backdrop-filter:blur(14px);font:14px Arial,sans-serif;text-align:center;
+    opacity:0;visibility:hidden;transition:opacity 1s,visibility 1s}
+  .music-ui.visible{opacity:1;visibility:visible}
+  .music-ui button{margin-top:10px;border:0;border-radius:999px;padding:11px 20px;background:#fff;color:#111;
+    font-weight:700;font-size:14px;cursor:pointer}
+  .music-ui audio{display:block;width:100%;height:34px;margin-top:10px}
+  .music-note{font-size:11px;color:#ddd;margin-top:6px;line-height:1.4}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
+<section class="photo-stage" id="photoStage" aria-label="Фотография">
+  <img src="photo.webp" alt="Фотография на закате">
+</section>
+<div class="music-ui" id="musicUI">
+  <div><strong>ДИНАСТИЯ — madk1d</strong></div>
+  <div class="music-note">Нажми, чтобы запустить трек</div>
+  <button id="playButton" type="button">▶ Включить музыку</button>
+  <audio id="music" src="music.mp3" preload="metadata" controls></audio>
+</div>
 
 <script>
 (() => {
 const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d');
+const photoStage=document.querySelector('#photoStage');
+const musicUI=document.querySelector('#musicUI');
+const music=document.querySelector('#music');
+const playButton=document.querySelector('#playButton');
+let finaleShown=false;
+playButton.addEventListener('click', async () => {
+  try { await music.play(); playButton.textContent='Музыка играет'; }
+  catch (e) { playButton.textContent='Нажми Play в аудиоплеере'; }
+});
+music.addEventListener('play',()=>{playButton.textContent='Музыка играет';});
+music.addEventListener('pause',()=>{if(!music.ended) playButton.textContent='▶ Продолжить музыку';});
+music.addEventListener('ended',()=>{playButton.textContent='▶ Прослушать ещё раз';});
 let w,h,dpr,start=performance.now(),particles=[],stars=[];
 const rand=(a,b)=>a+Math.random()*(b-a);
 function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);seed()}
@@ -25,7 +58,13 @@ function seed(){
 }
 function eyePath(cx,cy,rx,ry){ctx.beginPath();ctx.moveTo(cx-rx,cy);ctx.bezierCurveTo(cx-rx*.48,cy-ry*1.08,cx+rx*.48,cy-ry*1.08,cx+rx,cy);ctx.bezierCurveTo(cx+rx*.48,cy+ry*1.08,cx-rx*.48,cy+ry*1.08,cx-rx,cy);ctx.closePath()}
 function draw(t){
- const elapsed=(t-start)/1000, time=elapsed%16;
+ const elapsed=(t-start)/1000, time=elapsed;
+ if(time>=11.4 && !finaleShown){
+   finaleShown=true;
+   photoStage.classList.add('visible');
+   musicUI.classList.add('visible');
+   canvas.style.opacity='0';
+ }
 
  ctx.clearRect(0,0,w,h);
  const bg=ctx.createRadialGradient(w*.5,h*.48,0,w*.5,h*.5,Math.max(w,h)*.8);
@@ -93,7 +132,7 @@ function draw(t){
  if(fade){ctx.fillStyle=`rgba(3,1,8,${fade*.48})`;ctx.fillRect(0,0,w,h)}
  requestAnimationFrame(draw);
 }
-addEventListener('resize',resize);canvas.addEventListener('click',()=>{start=performance.now()});resize();requestAnimationFrame(draw);
+addEventListener('resize',resize);resize();requestAnimationFrame(draw);
 })();
 </script>
 </body></html>
